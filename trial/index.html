@@ -441,6 +441,8 @@
   .word span.zhd{display:block; font-weight:700; font-size:calc(1.12rem * var(--ts)); margin-top:2px; line-height:1.55}
   .word span.d{display:block; color:var(--muted); font-size:calc(1.1rem * var(--ts)); margin-top:2px; line-height:1.6}
   .word .spk{float:right; color:var(--teal)}
+  .word .def-play{width:40px; height:40px; min-height:40px; margin-left:8px}
+  .word .def-play svg{width:20px; height:20px}
   .word-play{
     display:block; width:100%; text-align:left;
     background:transparent; border:none; padding:0; min-height:0;
@@ -960,7 +962,8 @@
   .segments>[data-segment="2"]{grid-column:3;grid-row:2}
   .segments .chip{width:100%;padding:8px 4px;text-align:center;line-height:1.3;border-radius:18px;font-size:calc(.92rem * var(--ts));white-space:nowrap}
   .segment-info{grid-column:1/-1;grid-row:3}
-.wb-basics{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:10px 14px 12px;background:#eef7f7;border:3px solid #17323a;border-top:2px dashed #17323a;border-radius:0 0 14px 14px;font-family:inherit}.wb-map{border:3px solid #17323a;border-bottom:none;border-radius:14px 14px 0 0;margin-bottom:0}.wb-basics .wb-repeat-label{border:none;background:transparent;border-radius:0;padding:4px 2px;text-align:left;line-height:1.3;font:inherit;font-size:calc(1rem * var(--ts));color:#17323a;text-decoration:underline dotted #e9a13b 2px;text-underline-offset:4px}.wb-basics .wb-repeat-label:nth-child(even){color:#0b4f63}.wb-basics .wb-repeat-label.seq-now{outline:3px solid #e9a13b;background:#fff3d6}</style>
+.wb-basics{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:10px 14px 12px;background:#eef7f7;border:3px solid #17323a;border-top:2px dashed #17323a;border-radius:0 0 14px 14px;font-family:inherit}.wb-map{border:3px solid #17323a;border-bottom:none;border-radius:14px 14px 0 0;margin-bottom:0}.wb-basics .wb-repeat-label{border:none;background:transparent;border-radius:0;padding:4px 2px;text-align:left;line-height:1.3;font:inherit;font-size:calc(1rem * var(--ts));color:#17323a;text-decoration:underline dotted #e9a13b 2px;text-underline-offset:4px}.wb-basics .wb-repeat-label:nth-child(even){color:#0b4f63}.wb-basics .wb-repeat-label.seq-now{outline:3px solid #e9a13b;background:#fff3d6}.wb-abbr-note{flex-basis:100%;font-size:.95em;background:#fff8e6;border:1px solid #e8c87a;border-radius:10px;padding:8px 12px;line-height:1.5}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -975,7 +978,7 @@
       <h1>聽懂全世界的潛水簡報</h1>
       <p class="hero-sub">聽懂潛水簡報，享受潛水人生</p>
       <p>這一頁是課程的試讀版：課程地圖、Learn These First 與第一課 Turtle Reef 可以完整試讀，第二課起為社群限定。修完 16 課，潛水簡報變 easy。想閱讀全文，請加入專屬社群❤️</p>
-      <p class="hero-ver">2026-12-22 更版</p>
+      <p class="hero-ver">2026-12-25 更版</p>
     </div>
   </header>
 
@@ -2129,6 +2132,11 @@ function seekAndPlay(L, e, seq, btnEl){
 function loadSegment(L, src, btnEl){
   var e = spriteEntry(src);
   if (!e) return "missing";
+  if (L.segStartFrac){ /* definition-only play: start where the
+       explanation begins inside a word+definition recording */
+    var off = L.segStartFrac * e.dur; L.segStartFrac = 0;
+    e = {file: e.file, start: e.start + off, dur: e.dur - off, end: e.end};
+  }
   L.logicalSrc = src; L.segEntry = e; L.segPending = true;
   L.segPendingSince = Date.now(); L.segStallSince = null;
   var seq = ++SEG_SEQ;
@@ -3692,7 +3700,7 @@ function pauseOthers(L){
     hardStopLesson(o);
   });
 }
-function playClip(L, src, keepSheet, btnEl, textFallback){
+function playClip(L, src, keepSheet, btnEl, textFallback, startFrac){
   L.headingFor = -1; L.titleFor = -1; L.idx = -1;
   stopSequence(L);
   clearBriefingRepeat(L);
@@ -3704,6 +3712,7 @@ function playClip(L, src, keepSheet, btnEl, textFallback){
     L.audio.pause(); setClipBtn(L, null); L.clipMode = false; return;
   }
   L.clipMode = true; L.playing = false; L.clipText = textFallback || null; L.clipSrcs = null;
+  L.segStartFrac = startFrac || 0;
   setClipBtn(L, btnEl || null);
   var segR = loadSegment(L, src, btnEl || null);
   if (segR === "missing"){
@@ -4749,9 +4758,14 @@ function speakVocabOnce(L, vi){
   stopVocabReview();
   var v = L.data.vocab[vi];
   var card = L.vocabCards && L.vocabCards[vi];
-  playClip(L, vocabSrc(L, v), false,
-           card ? card.querySelector(".word-play") : null,
-           v.w + ". " + v.d);
+  if (v.defSrc){
+    playClipChain(L, [vocabSrc(L, v), v.defSrc], v.w + ". " + v.d,
+                  card ? card.querySelector(".word-play") : null);
+  } else {
+    playClip(L, vocabSrc(L, v), false,
+             card ? card.querySelector(".word-play") : null,
+             v.w + ". " + v.d);
+  }
   if (L.clipMode && L.logicalSrc === vocabSrc(L, v)){
     VOCAB_REVIEW.L = L; VOCAB_REVIEW.idx = vi;
     VOCAB_REVIEW.active = true; VOCAB_REVIEW.mode = "single";
@@ -4759,6 +4773,15 @@ function speakVocabOnce(L, vi){
     vocabReviewUI();
     if (card) centerOnScreen(card);
   }
+}
+function speakVocabDef(L, vi, btn){
+  /* the speaker on the English explanation line plays only the
+     explanation: its own recording when the card has one, else the
+     explanation part of the combined word+definition recording */
+  stopVocabReview();
+  var v = L.data.vocab[vi];
+  if (v.defSrc) playClip(L, v.defSrc, false, btn, v.d);
+  else playClip(L, vocabSrc(L, v), false, btn, v.d, v.defAt || 0);
 }
 function startVocabReview(L, loop){
   var steps = [{src: "assets/vocab-heading.mp3", heading: true, skipOnLoop: true,
@@ -4775,7 +4798,9 @@ function startVocabReview(L, loop){
      follow-along can move from the word row to the explanation
      line mid-segment. Other lessons keep the old one-step-per-card
      sequence untouched. */
-  var readWholeCard = (L.prefix === "l1-");
+  var readWholeCard = true; /* every lesson: a hardcoded
+     lesson list here missed Lessons 13-14 when they were added,
+     so their play-all skipped every explanation (2026-12-24) */
   L.data.vocab.forEach(function(v, vi){
     var card = L.vocabCards ? L.vocabCards[vi] : null;
     if (!readWholeCard || !card){
@@ -4958,6 +4983,14 @@ function initLesson(root, cfg){
     L.markRef = true;
     appendTappable(L, b.querySelector(".d"), v.d);
     L.markRef = false;
+    var defBtn = document.createElement("button");
+    defBtn.type = "button"; defBtn.className = "speak-btn def-play";
+    defBtn.innerHTML = SPEAKER_SVG;
+    defBtn.setAttribute("aria-label", "Hear the meaning of " + v.w);
+    defBtn.addEventListener("click", function(e){
+      e.stopPropagation(); speakVocabDef(L, vi, defBtn);
+    });
+    b.querySelector(".d").appendChild(defBtn);
     b.querySelector(".word-play").setAttribute("aria-label", "Hear " + v.w + " in standard American English");
     b.addEventListener("click", function(e){
       if (e.target.closest && e.target.closest(".tap-word")) return;
@@ -6838,6 +6871,11 @@ gluePunctuationIn(document.body);
       b.querySelector("b").textContent = v.w;
       b.querySelector(".zhd").textContent = v.zh;
       appendNxWords(b.querySelector(".d"), v.d);
+      var nxDefBtn = document.createElement("button");
+      nxDefBtn.type = "button"; nxDefBtn.className = "speak-btn def-play";
+      nxDefBtn.innerHTML = SPEAKER_SVG;
+      nxDefBtn.setAttribute("aria-label", "Hear the meaning of " + v.w);
+      b.querySelector(".d").appendChild(nxDefBtn);
       b.querySelector(".word-play").setAttribute("aria-label", "Hear " + v.w + " and its meaning");
       b.addEventListener("click", function(e){
         if (e.target.closest && e.target.closest(".nx-word")) return;
@@ -7258,5 +7296,5 @@ document.querySelectorAll(".creature .name-zh").forEach(function(el){
   el.innerHTML = el.textContent.replace(/（([^）]*)）/g, '<span class="alt-name">（$1）</span>');
 });
 </script>
-</body>
+<script>(function(){var G={'DM':'DM = Divemaster，潛水長','viz':'viz = visibility，能見度','temp':'temp = temperature，水溫','SS':'SS = safety stop，安全停留','NDL':'NDL = no-decompression limit，免減壓極限','BWRAF':'BWRAF = BCD、Weights、Releases、Air、Final OK，潛伴檢查：浮力背心、配重、快卸扣、氣源、最後確認','SMB':'SMB = surface marker buoy，水面浮力標','BCD':'BCD = buoyancy control device，浮力控制裝置','max':'max = maximum，最大','min':'min = minutes，分鐘'};document.addEventListener('click',function(e){var b=e.target.closest('.wb-repeat-label');if(!b)return;var t=b.textContent,notes=[];Object.keys(G).forEach(function(k){if(new RegExp('\\b'+k+'\\b').test(t))notes.push(G[k])});var box=b.parentElement;var n=box.querySelector('.wb-abbr-note');if(!notes.length){if(n)n.remove();return}if(!n){n=document.createElement('div');n.className='wb-abbr-note';box.appendChild(n)}n.textContent=notes.join('；')})})();</script></body>
 </html>

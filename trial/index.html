@@ -441,8 +441,6 @@
   .word span.zhd{display:block; font-weight:700; font-size:calc(1.12rem * var(--ts)); margin-top:2px; line-height:1.55}
   .word span.d{display:block; color:var(--muted); font-size:calc(1.1rem * var(--ts)); margin-top:2px; line-height:1.6}
   .word .spk{float:right; color:var(--teal)}
-  .word .def-play{width:40px; height:40px; min-height:40px; margin-left:8px}
-  .word .def-play svg{width:20px; height:20px}
   .word-play{
     display:block; width:100%; text-align:left;
     background:transparent; border:none; padding:0; min-height:0;
@@ -962,7 +960,7 @@
   .segments>[data-segment="2"]{grid-column:3;grid-row:2}
   .segments .chip{width:100%;padding:8px 4px;text-align:center;line-height:1.3;border-radius:18px;font-size:calc(.92rem * var(--ts));white-space:nowrap}
   .segment-info{grid-column:1/-1;grid-row:3}
-</style>
+.wb-basics{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:10px 14px 12px;background:#eef7f7;border:3px solid #17323a;border-top:2px dashed #17323a;border-radius:4px 18px 6px 16px/16px 6px 18px 4px;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive}.wb-map{border:3px solid #17323a;border-bottom:none;border-radius:16px 6px 0 0/6px 16px 0 0;margin-bottom:0}.wb-basics .wb-repeat-label{border:none;background:transparent;border-radius:0;padding:4px 2px;text-align:left;line-height:1.3;font:inherit;font-size:calc(1rem * var(--ts));color:#17323a;text-decoration:underline dotted #e9a13b 2px;text-underline-offset:4px}.wb-basics .wb-repeat-label:nth-child(odd){transform:rotate(-.4deg)}.wb-basics .wb-repeat-label:nth-child(even){transform:rotate(.35deg);color:#0b4f63}.wb-basics .wb-repeat-label.seq-now{outline:3px solid #e9a13b;background:#fff3d6}</style>
 </head>
 <body>
 <div class="wrap">
@@ -1335,7 +1333,6 @@
         <span class="wb-sub"><span data-tappable>Dive plan</span></span>
         <span class="hear-controls"><button type="button" class="wb-all-btn" data-role="wb-all" aria-label="Hear the whole dive plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>Hear all</button><button type="button" class="chip seq-repeat" data-role="wb-repeat" aria-pressed="false">↻ Repeat all</button></span>
       </div>
-      <div class="wb-basics" aria-label="Dive basics"><button type="button" class="wb-repeat-label" data-tappable>Water: Warm · Vis: About 20 M</button><button type="button" class="wb-repeat-label" data-repeat-src="assets/l1-wb-max-time.mp3" data-speak-label="Maximum time: about 45 minutes">Maximum Time: About 45 Minutes</button><button type="button" class="wb-repeat-label" data-repeat-src="assets/l1-wb-current.mp3" data-speak-label="Current: light, from the north">Current: Light, From The North</button><button type="button" class="wb-repeat-label" data-repeat-src="assets/l1-wb-back-on-boat.mp3" data-speak-label="Back on the boat: at least 50 bar">Back On The Boat: At Least 50 Bar</button><button type="button" class="wb-repeat-label" data-repeat-src="assets/l1-wb-safety-stop.mp3" data-speak-label="Safety stop: 3 minutes at 5 meters">Safety Stop: 3 Minutes At 5 Meters</button><button type="button" class="wb-repeat-label" data-repeat-src="assets/l1-wb-lose-buddy.mp3" data-speak-label="If you lose your buddy: look for 1 minute, then go up slowly. Wait on the surface.">If You Lose Your Buddy: Look For 1 Minute, Then Go Up Slowly. Wait On The Surface.</button><button type="button" class="wb-repeat-label" data-repeat-src="assets/l1-wb-entry.mp3" data-speak-label="Entry: from the back of the boat, one by one">Entry: From The Back Of The Boat, One By One</button><button type="button" class="wb-repeat-label" data-tappable>Compass: reef east, turn back west</button><button type="button" class="wb-repeat-label" data-tappable>NDL: Stay Within Your Computer</button><button type="button" class="wb-repeat-label" data-tappable>Buddy Check: Before Entry</button></div>
       <svg class="wb-map" data-wb-big="1" viewBox="0 0 836 523.6" role="img" aria-label="白板潛點圖：船停在西邊，沿著礁往東潛，氣量到 100 bar 折返，再回到船邊；北方有輕微水流">
         <rect x="0" y="0" width="836" height="523.6" rx="30.8" fill="#dff2f5"></rect>
         <text class="wb-map-word" data-map-phrase="light-current-from-the-north" x="413.6" y="44" text-anchor="middle" font-family="Newsreader, serif" font-style="italic" font-size="37.6" fill="#0e6e7e">light current from the north</text>
@@ -1369,6 +1366,7 @@
         <path d="M686.4 453.2 H167.2 M193.6 433.4 L162.8 453.2 L193.6 473" stroke="#0e6e7e" stroke-width="7.7" stroke-dasharray="17.6 13.2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
         <text class="wb-map-word" data-map-phrase="back-to-the-boat" x="422.4" y="506" text-anchor="middle" font-family="Newsreader, serif" font-style="italic" font-size="38.9" fill="#0e6e7e">back to the boat</text>
       <g><rect x="14" y="14" width="252" height="56" rx="28" fill="#ffffff" fill-opacity="0.92" stroke="#b3382c" stroke-width="3"/><text class="wb-map-word" data-map-phrase="maximum-depth" data-wb-speak="assets/l1-wb-max-depth.mp3" x="140" y="52" text-anchor="middle" font-family="Newsreader, serif" font-weight="700" font-size="34" fill="#b3382c">max depth 18 m</text></g></svg>
+      <div class="wb-basics" aria-label="Dive basics"><button type="button" class="wb-repeat-label" data-tappable>temp warm · viz ~20 m</button><button type="button" class="wb-repeat-label" data-repeat-src="assets/l1-wb-max-time.mp3" data-speak-label="Maximum time: about 45 minutes">time ~45 min</button><button type="button" class="wb-repeat-label" data-repeat-src="assets/l1-wb-current.mp3" data-speak-label="Current: light, from the north">current: Light, From The North</button><button type="button" class="wb-repeat-label" data-repeat-src="assets/l1-wb-back-on-boat.mp3" data-speak-label="Back on the boat: at least 50 bar">Back On The Boat: At Least 50 bar</button><button type="button" class="wb-repeat-label" data-repeat-src="assets/l1-wb-safety-stop.mp3" data-speak-label="Safety stop: 3 minutes at 5 meters">SS 5 m / 3 min</button><button type="button" class="wb-repeat-label" data-repeat-src="assets/l1-wb-lose-buddy.mp3" data-speak-label="If you lose your buddy: look for 1 minute, then go up slowly. Wait on the surface.">lost: 1 min → up</button><button type="button" class="wb-repeat-label" data-repeat-src="assets/l1-wb-entry.mp3" data-speak-label="Entry: from the back of the boat, one by one">entry: From The Back Of The Boat, One By One</button><button type="button" class="wb-repeat-label" data-tappable>N↑ reef east, turn back west</button><button type="button" class="wb-repeat-label" data-tappable>NDL: computer</button><button type="button" class="wb-repeat-label" data-tappable>BWRAF ✓ buddy check</button></div>
       <div class="wb-grid">
         <div class="wb-fact" data-speak="assets/l1-wb-max-time.mp3" data-speak-inside="true" data-speak-label="Maximum time: about 45 minutes">
           <span class="wb-label" data-tappable>MAXIMUM TIME</span>
@@ -2131,11 +2129,6 @@ function seekAndPlay(L, e, seq, btnEl){
 function loadSegment(L, src, btnEl){
   var e = spriteEntry(src);
   if (!e) return "missing";
-  if (L.segStartFrac){ /* definition-only play: start where the
-       explanation begins inside a word+definition recording */
-    var off = L.segStartFrac * e.dur; L.segStartFrac = 0;
-    e = {file: e.file, start: e.start + off, dur: e.dur - off, end: e.end};
-  }
   L.logicalSrc = src; L.segEntry = e; L.segPending = true;
   L.segPendingSince = Date.now(); L.segStallSince = null;
   var seq = ++SEG_SEQ;
@@ -3699,7 +3692,7 @@ function pauseOthers(L){
     hardStopLesson(o);
   });
 }
-function playClip(L, src, keepSheet, btnEl, textFallback, startFrac){
+function playClip(L, src, keepSheet, btnEl, textFallback){
   L.headingFor = -1; L.titleFor = -1; L.idx = -1;
   stopSequence(L);
   clearBriefingRepeat(L);
@@ -3711,7 +3704,6 @@ function playClip(L, src, keepSheet, btnEl, textFallback, startFrac){
     L.audio.pause(); setClipBtn(L, null); L.clipMode = false; return;
   }
   L.clipMode = true; L.playing = false; L.clipText = textFallback || null; L.clipSrcs = null;
-  L.segStartFrac = startFrac || 0;
   setClipBtn(L, btnEl || null);
   var segR = loadSegment(L, src, btnEl || null);
   if (segR === "missing"){
@@ -4757,14 +4749,9 @@ function speakVocabOnce(L, vi){
   stopVocabReview();
   var v = L.data.vocab[vi];
   var card = L.vocabCards && L.vocabCards[vi];
-  if (v.defSrc){
-    playClipChain(L, [vocabSrc(L, v), v.defSrc], v.w + ". " + v.d,
-                  card ? card.querySelector(".word-play") : null);
-  } else {
-    playClip(L, vocabSrc(L, v), false,
-             card ? card.querySelector(".word-play") : null,
-             v.w + ". " + v.d);
-  }
+  playClip(L, vocabSrc(L, v), false,
+           card ? card.querySelector(".word-play") : null,
+           v.w + ". " + v.d);
   if (L.clipMode && L.logicalSrc === vocabSrc(L, v)){
     VOCAB_REVIEW.L = L; VOCAB_REVIEW.idx = vi;
     VOCAB_REVIEW.active = true; VOCAB_REVIEW.mode = "single";
@@ -4772,15 +4759,6 @@ function speakVocabOnce(L, vi){
     vocabReviewUI();
     if (card) centerOnScreen(card);
   }
-}
-function speakVocabDef(L, vi, btn){
-  /* the speaker on the English explanation line plays only the
-     explanation: its own recording when the card has one, else the
-     explanation part of the combined word+definition recording */
-  stopVocabReview();
-  var v = L.data.vocab[vi];
-  if (v.defSrc) playClip(L, v.defSrc, false, btn, v.d);
-  else playClip(L, vocabSrc(L, v), false, btn, v.d, v.defAt || 0);
 }
 function startVocabReview(L, loop){
   var steps = [{src: "assets/vocab-heading.mp3", heading: true, skipOnLoop: true,
@@ -4797,9 +4775,7 @@ function startVocabReview(L, loop){
      follow-along can move from the word row to the explanation
      line mid-segment. Other lessons keep the old one-step-per-card
      sequence untouched. */
-  var readWholeCard = true; /* every lesson: a hardcoded
-     lesson list here missed Lessons 13-14 when they were added,
-     so their play-all skipped every explanation (2026-12-24) */
+  var readWholeCard = (L.prefix === "l1-");
   L.data.vocab.forEach(function(v, vi){
     var card = L.vocabCards ? L.vocabCards[vi] : null;
     if (!readWholeCard || !card){
@@ -4982,14 +4958,6 @@ function initLesson(root, cfg){
     L.markRef = true;
     appendTappable(L, b.querySelector(".d"), v.d);
     L.markRef = false;
-    var defBtn = document.createElement("button");
-    defBtn.type = "button"; defBtn.className = "speak-btn def-play";
-    defBtn.innerHTML = SPEAKER_SVG;
-    defBtn.setAttribute("aria-label", "Hear the meaning of " + v.w);
-    defBtn.addEventListener("click", function(e){
-      e.stopPropagation(); speakVocabDef(L, vi, defBtn);
-    });
-    b.querySelector(".d").appendChild(defBtn);
     b.querySelector(".word-play").setAttribute("aria-label", "Hear " + v.w + " in standard American English");
     b.addEventListener("click", function(e){
       if (e.target.closest && e.target.closest(".tap-word")) return;
@@ -6870,11 +6838,6 @@ gluePunctuationIn(document.body);
       b.querySelector("b").textContent = v.w;
       b.querySelector(".zhd").textContent = v.zh;
       appendNxWords(b.querySelector(".d"), v.d);
-      var nxDefBtn = document.createElement("button");
-      nxDefBtn.type = "button"; nxDefBtn.className = "speak-btn def-play";
-      nxDefBtn.innerHTML = SPEAKER_SVG;
-      nxDefBtn.setAttribute("aria-label", "Hear the meaning of " + v.w);
-      b.querySelector(".d").appendChild(nxDefBtn);
       b.querySelector(".word-play").setAttribute("aria-label", "Hear " + v.w + " and its meaning");
       b.addEventListener("click", function(e){
         if (e.target.closest && e.target.closest(".nx-word")) return;

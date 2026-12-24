@@ -451,6 +451,8 @@
   .word span.zhd{display:block; font-weight:700; font-size:calc(1.12rem * var(--ts)); margin-top:2px; line-height:1.55}
   .word span.d{display:block; color:var(--muted); font-size:calc(1.1rem * var(--ts)); margin-top:2px; line-height:1.6}
   .word .spk{float:right; color:var(--teal)}
+  .word .def-play{width:40px; height:40px; min-height:40px; margin-left:8px}
+  .word .def-play svg{width:20px; height:20px}
   .word-play{
     display:block; width:100%; text-align:left;
     background:transparent; border:none; padding:0; min-height:0;
@@ -4884,6 +4886,11 @@ function seekAndPlay(L, e, seq, btnEl){
 function loadSegment(L, src, btnEl){
   var e = spriteEntry(src);
   if (!e) return "missing";
+  if (L.segStartFrac){ /* definition-only play: start where the
+       explanation begins inside a word+definition recording */
+    var off = L.segStartFrac * e.dur; L.segStartFrac = 0;
+    e = {file: e.file, start: e.start + off, dur: e.dur - off, end: e.end};
+  }
   L.logicalSrc = src; L.segEntry = e; L.segPending = true;
   L.segPendingSince = Date.now(); L.segStallSince = null;
   var seq = ++SEG_SEQ;
@@ -7993,7 +8000,7 @@ function pauseOthers(L){
     hardStopLesson(o);
   });
 }
-function playClip(L, src, keepSheet, btnEl, textFallback){
+function playClip(L, src, keepSheet, btnEl, textFallback, startFrac){
   L.headingFor = -1; L.titleFor = -1; L.idx = -1;
   stopSequence(L);
   clearBriefingRepeat(L);
@@ -8005,6 +8012,7 @@ function playClip(L, src, keepSheet, btnEl, textFallback){
     L.audio.pause(); setClipBtn(L, null); L.clipMode = false; return;
   }
   L.clipMode = true; L.playing = false; L.clipText = textFallback || null; L.clipSrcs = null;
+  L.segStartFrac = startFrac || 0;
   setClipBtn(L, btnEl || null);
   var segR = loadSegment(L, src, btnEl || null);
   if (segR === "missing"){
@@ -9081,9 +9089,14 @@ function speakVocabOnce(L, vi){
   stopVocabReview();
   var v = L.data.vocab[vi];
   var card = L.vocabCards && L.vocabCards[vi];
-  playClip(L, vocabSrc(L, v), false,
-           card ? card.querySelector(".word-play") : null,
-           v.w + ". " + v.d);
+  if (v.defSrc){
+    playClipChain(L, [vocabSrc(L, v), v.defSrc], v.w + ". " + v.d,
+                  card ? card.querySelector(".word-play") : null);
+  } else {
+    playClip(L, vocabSrc(L, v), false,
+             card ? card.querySelector(".word-play") : null,
+             v.w + ". " + v.d);
+  }
   if (L.clipMode && L.logicalSrc === vocabSrc(L, v)){
     VOCAB_REVIEW.L = L; VOCAB_REVIEW.idx = vi;
     VOCAB_REVIEW.active = true; VOCAB_REVIEW.mode = "single";
@@ -9091,6 +9104,15 @@ function speakVocabOnce(L, vi){
     vocabReviewUI();
     if (card) centerOnScreen(card);
   }
+}
+function speakVocabDef(L, vi, btn){
+  /* the speaker on the English explanation line plays only the
+     explanation: its own recording when the card has one, else the
+     explanation part of the combined word+definition recording */
+  stopVocabReview();
+  var v = L.data.vocab[vi];
+  if (v.defSrc) playClip(L, v.defSrc, false, btn, v.d);
+  else playClip(L, vocabSrc(L, v), false, btn, v.d, v.defAt || 0);
 }
 function startVocabReview(L, loop){
   var steps = [{src: L.vocabHeadingSrc || "assets/vocab-heading.mp3", heading: true, skipOnLoop: true,
@@ -9107,9 +9129,9 @@ function startVocabReview(L, loop){
      one segment, so follow-along can move from the word row to the
      explanation line mid-segment. Other lessons keep the old
      one-step-per-card sequence untouched. */
-  var readWholeCard = (L.prefix === "l1-" || L.prefix === "l2-" || L.prefix === "l3-" || L.prefix === "l4-" || L.prefix === "l5-" ||
-                       L.prefix === "l6-" ||
-                       L.prefix === "l7-" || L.prefix === "l8-" || L.prefix === "l9-" || L.prefix === "l10-" || L.prefix === "l11-" || L.prefix === "l12-");
+  var readWholeCard = true; /* every lesson: a hardcoded
+     lesson list here missed Lessons 13-14 when they were added,
+     so their play-all skipped every explanation (2026-12-24) */
   L.data.vocab.forEach(function(v, vi){
     var card = L.vocabCards ? L.vocabCards[vi] : null;
     if (!readWholeCard || !card){
@@ -9307,6 +9329,14 @@ function initLesson(root, cfg){
     L.markRef = true;
     appendTappable(L, b.querySelector(".d"), v.d);
     L.markRef = false;
+    var defBtn = document.createElement("button");
+    defBtn.type = "button"; defBtn.className = "speak-btn def-play";
+    defBtn.innerHTML = SPEAKER_SVG;
+    defBtn.setAttribute("aria-label", "Hear the meaning of " + v.w);
+    defBtn.addEventListener("click", function(e){
+      e.stopPropagation(); speakVocabDef(L, vi, defBtn);
+    });
+    b.querySelector(".d").appendChild(defBtn);
     L.suppressKeys = null; L.suppressPhrases = null;
     b.querySelector(".word-play").setAttribute("aria-label", "Hear " + v.w + " in standard American English");
     b.addEventListener("click", function(e){
@@ -11393,6 +11423,11 @@ gluePunctuationIn(document.body);
       b.querySelector("b").textContent = v.w;
       b.querySelector(".zhd").textContent = v.zh;
       appendNxWords(b.querySelector(".d"), v.d);
+      var nxDefBtn = document.createElement("button");
+      nxDefBtn.type = "button"; nxDefBtn.className = "speak-btn def-play";
+      nxDefBtn.innerHTML = SPEAKER_SVG;
+      nxDefBtn.setAttribute("aria-label", "Hear the meaning of " + v.w);
+      b.querySelector(".d").appendChild(nxDefBtn);
       b.querySelector(".word-play").setAttribute("aria-label", "Hear " + v.w + " and its meaning");
       b.addEventListener("click", function(e){
         if (e.target.closest && e.target.closest(".nx-word")) return;
